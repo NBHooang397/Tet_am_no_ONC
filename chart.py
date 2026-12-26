@@ -1,6 +1,9 @@
 import io
 import numpy as np
-import plotly.graph_objects as go
+try:
+    import plotly.graph_objects as go
+except ImportError:
+    go = None
 from PIL import Image, ImageDraw, ImageFont
 from palette import all_colors
 

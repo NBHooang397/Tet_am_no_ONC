@@ -1,4 +1,5 @@
 import base64
+import gc
 import io
 import json
 import logging
@@ -178,6 +179,8 @@ async def segment_image(request: Request):
     except Exception as exc:
         logging.exception("Error segmenting image")
         return JSONResponse({"error": f"Lỗi tách nền ảnh: {exc}"}, status_code=500)
+    finally:
+        gc.collect()
 
 
 async def process_image(request: Request):
@@ -364,6 +367,8 @@ async def process_image(request: Request):
     except Exception as exc:
         logging.exception("Error processing image")
         return JSONResponse({"error": f"Lỗi xử lý ảnh: {exc}"}, status_code=500)
+    finally:
+        gc.collect()
 
 
 async def export_pdf(request: Request):
@@ -384,6 +389,8 @@ async def export_pdf(request: Request):
     except Exception as exc:
         logging.exception("Error exporting PDF")
         return JSONResponse({"error": f"Lỗi xuất PDF: {exc}"}, status_code=500)
+    finally:
+        gc.collect()
 
 
 async def export_png(request: Request):
@@ -404,6 +411,8 @@ async def export_png(request: Request):
     except Exception as exc:
         logging.exception("Error exporting PNG")
         return JSONResponse({"error": f"Lỗi xuất PNG: {exc}"}, status_code=500)
+    finally:
+        gc.collect()
 
 
 routes = [

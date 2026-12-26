@@ -2,15 +2,34 @@ import io
 import os
 import urllib.request
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 import cv2
 import numpy as np
 import onnxruntime as ort
-import streamlit as st
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
 from skimage.color import deltaE_ciede2000, rgb2lab
 from skimage.morphology import skeletonize
 from palette import all_colors, get_active_palette
+
+LOW_MEMORY_MODE = os.environ.get("LOW_MEMORY_MODE") == "1"
+
+try:
+    import streamlit as st  # type: ignore
+except ImportError:
+    st = None
+
+if st is not None and not LOW_MEMORY_MODE:
+    _cache_resource = st.cache_resource
+    _cache_data = st.cache_data
+else:
+    def _cache_resource(func):
+        return lru_cache(maxsize=1)(func)
+
+    def _cache_data(*_args, **_kwargs):
+        def _decorator(func):
+            return func
+        return _decorator
 
 MODELS = Path(__file__).parent / "models"
 U2NET_URL = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net.onnx"
@@ -76,7 +95,7 @@ _BAYER_4X4 = (
 )  # căn giữa về xấp xỉ [-0.5, +0.5]
 
 
-@st.cache_resource
+@_cache_resource
 def u2net_session():
     """Tải (nếu chưa có) và nạp trực tiếp mô hình tách nền u2netp.onnx / u2net.onnx bằng onnxruntime."""
     prefer_lite = os.environ.get("USE_U2NETP") == "1"
@@ -120,7 +139,13 @@ def u2net_session():
                 f"Bạn hãy tải thủ công từ {target_url} và đặt vào thư mục models/{target_name}."
             ) from exc
         model_path = cache_model
-    return ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
+    opts = ort.SessionOptions()
+    if LOW_MEMORY_MODE:
+        opts.intra_op_num_threads = 1
+        opts.inter_op_num_threads = 1
+        opts.enable_cpu_mem_arena = False
+        opts.enable_mem_pattern = False
+    return ort.InferenceSession(str(model_path), sess_options=opts, providers=["CPUExecutionProvider"])
 
 
 def remove_background(img):
@@ -147,16 +172,23 @@ def remove_background(img):
     return result
 
 
-@st.cache_resource
+@_cache_resource
 def onnx_session(path):
-    return ort.InferenceSession(path, providers=["CPUExecutionProvider"])
+    opts = ort.SessionOptions()
+    if LOW_MEMORY_MODE:
+        opts.intra_op_num_threads = 1
+        opts.inter_op_num_threads = 1
+        opts.enable_cpu_mem_arena = False
+        opts.enable_mem_pattern = False
+    return ort.InferenceSession(path, sess_options=opts, providers=["CPUExecutionProvider"])
 
 
-@st.cache_data(max_entries=5)
+@_cache_data(max_entries=5)
 def load_and_segment(data, remove_bg):
     """Đọc ảnh, xoay EXIF, tách nền và giữ nguyên RGB gốc để người dùng khôi phục vùng bị xóa nhầm."""
     img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGBA")
-    img.thumbnail((1600, 1600))
+    max_dim = 960 if LOW_MEMORY_MODE else 1600
+    img.thumbnail((max_dim, max_dim))
     orig_rgb = np.array(img.convert("RGB"), dtype=np.uint8)
     if remove_bg:
         seg = remove_background(img)
@@ -223,7 +255,7 @@ def render_mask_overlay(orig_rgb, edited_alpha, max_side=640):
     return out
 
 
-@st.cache_data(max_entries=5)
+@_cache_data(max_entries=5)
 def cut_out(data, remove_bg):
     """Đọc ảnh, xoay theo EXIF, tách nền, cắt sát chủ thể. Trả về mảng RGBA."""
     orig_rgb, auto_alpha = load_and_segment(data, remove_bg)
@@ -243,7 +275,7 @@ def _pad_to_multiple(rgb, multiple=32, min_side=256):
     return cv2.copyMakeBorder(rgb, 0, pad_b, 0, pad_r, borderType=border_type)
 
 
-@st.cache_data(max_entries=10)
+@_cache_data(max_entries=10)
 def run_animegan(rgb, path, max_side=512):
     """Chạy AnimeGANv2 ONNX có pad giữ nguyên tỉ lệ (hỗ trợ cả đầu vào cố định và động)."""
     session = onnx_session(path)

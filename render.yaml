@@ -5,5 +5,9 @@ services:
     plan: free
     healthCheckPath: /api/health
     envVars:
+      - key: LOW_MEMORY_MODE
+        value: "1"
       - key: USE_U2NETP
         value: "1"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
