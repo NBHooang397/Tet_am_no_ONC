@@ -1,0 +1,10 @@
+starlette
+uvicorn[standard]
+python-multipart
+streamlit>=1.50,<2
+opencv-python-headless
+scikit-image
+pandas
+pillow
+plotly
+onnxruntime<=1.23.2

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.mov
+*.mp4
+.git/
+frontend/node_modules/
+frontend/dist/
+models/*.onnx
+huong_dan_app_ghep_hat_v3.md
+start_tet_xua.sh
+app.py
+calibrate.py

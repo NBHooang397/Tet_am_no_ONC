@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.mov
+*.mp4
+frontend/node_modules/
+frontend/dist/
+models/*.onnx

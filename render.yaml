@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: tet-am-no-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: USE_U2NETP
+        value: "1"
