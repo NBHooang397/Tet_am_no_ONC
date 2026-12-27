@@ -3070,3 +3070,398 @@ body.high-contrast .book-base-right {
     white-space: normal;
   }
 }
+
+/* =====================================================================
+   CHỦ ĐỀ GIẤY DÓ MỰC TÀU CHO PANEL & FORM
+   Nền #EFE6CF · Chữ #231C14 · Đỏ son #A8241C
+   Tiêu đề Charm 700 (gạch kép) · Nội dung Be Vietnam Pro
+   Ô nhập chỉ có 1 đường kẻ dưới, không nền, không bo tròn, không đổ bóng
+   ===================================================================== */
+:root {
+  --do-paper: #EFE6CF;
+  --do-ink: #231C14;
+  --do-ink-soft: #5B4D3E;
+  --vermilion: #A8241C;
+  --vermilion-dark: #881C15;
+  --ink: #231C14;
+  --ink-soft: #5B4D3E;
+}
+
+.scroll-paper,
+.modal-card,
+.story-card,
+.scroll-preview-pane,
+.mask-toolbar,
+.color-picker-body {
+  background: #EFE6CF !important;
+  color: #231C14 !important;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+.scroll-paper {
+  border-left: 2px solid #231C14;
+  border-right: 2px solid #231C14;
+  box-shadow: 0 18px 42px rgba(35, 28, 20, 0.42);
+}
+
+.modal-card {
+  border: 1.5px solid #231C14;
+  border-radius: 4px;
+  box-shadow: 0 22px 54px rgba(35, 28, 20, 0.48);
+}
+
+.modal-header {
+  background: #EFE6CF;
+  color: #231C14;
+  border-bottom: 3px double #231C14;
+  padding: 14px 20px 10px;
+}
+
+.modal-header .section-kicker {
+  color: #A8241C !important;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  letter-spacing: 1.6px;
+}
+
+.modal-title,
+.page-heading,
+.scroll-preview-title,
+.story-title {
+  font-family: 'Charm', 'Charmonman', Georgia, serif !important;
+  font-weight: 700 !important;
+  color: #231C14 !important;
+  letter-spacing: 0.2px;
+}
+
+.page-heading {
+  font-size: 26px !important;
+  line-height: 1.2;
+  padding-bottom: 6px;
+  margin-bottom: 12px !important;
+  border-bottom: 3px double #231C14;
+}
+
+.modal-title {
+  font-size: 25px;
+  line-height: 1.18;
+}
+
+.modal-close-btn,
+.modal-close-btn.dark {
+  background: transparent;
+  color: #231C14;
+  border: 1.5px solid #231C14;
+  border-radius: 0;
+  box-shadow: none;
+  font-weight: 700;
+  line-height: 1;
+}
+.modal-close-btn:hover,
+.modal-close-btn.dark:hover {
+  background: #A8241C;
+  border-color: #A8241C;
+  color: #EFE6CF;
+}
+
+/* Nội dung form dùng Be Vietnam Pro sắc nét */
+.scroll-paper,
+.scroll-paper button,
+.scroll-paper input,
+.scroll-paper select,
+.editor2d-modal,
+.editor2d-modal button,
+.editor2d-modal input,
+.blueprint-modal,
+.blueprint-modal button,
+.blueprint-modal input,
+.mask-editor-modal,
+.mask-editor-modal button,
+.mask-editor-modal input,
+.color-picker-modal,
+.color-picker-modal button,
+.story-card,
+.dynamic-island-panel,
+.dynamic-island-panel button {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+.section-kicker {
+  color: #A8241C;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-variant: normal;
+  font-size: 10.5px;
+  letter-spacing: 1.4px;
+}
+
+/* Ô nhập & select: CHỈ 1 đường kẻ dưới, không nền, không bo tròn, không đổ bóng */
+.vintage-select,
+.scroll-paper input[type='text'],
+.scroll-paper input[type='number'],
+.scroll-paper select,
+.modal-card input[type='text'],
+.modal-card input[type='number'],
+.modal-card select {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1.5px solid #231C14 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #231C14 !important;
+  padding: 6px 2px !important;
+  font-size: 13px !important;
+  outline: none !important;
+}
+.vintage-select:focus,
+.scroll-paper input[type='text']:focus,
+.scroll-paper select:focus,
+.modal-card input[type='text']:focus,
+.modal-card select:focus {
+  border-bottom-color: #A8241C !important;
+}
+
+/* Dropzone tối giản kiểu giấy dó */
+.drop-zone {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1.5px solid #231C14 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 10px 4px !important;
+  text-align: left !important;
+}
+.drop-zone:hover,
+.drop-zone.dragover {
+  border-bottom-color: #A8241C !important;
+  background: rgba(168, 36, 28, 0.05) !important;
+}
+
+.control-group {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 6px 0 8px !important;
+  margin-bottom: 4px !important;
+}
+
+.control-label {
+  color: #231C14;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cutout-strip {
+  background: transparent !important;
+  border: 1px solid rgba(35, 28, 20, 0.35) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #231C14;
+}
+
+/* Thanh trượt đỏ son phẳng */
+.scroll-paper input[type='range'],
+.modal-card input[type='range'] {
+  accent-color: #A8241C;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Checkbox vuông đỏ son */
+.check-item input[type='checkbox'],
+.inv-row input[type='checkbox'] {
+  accent-color: #A8241C;
+  border-radius: 0;
+}
+
+/* Nút bấm phẳng mực tàu / đỏ son */
+.btn-vintage {
+  background: #A8241C !important;
+  color: #EFE6CF !important;
+  border: 1.5px solid #A8241C !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+.btn-vintage:hover:not(:disabled) {
+  background: #881C15 !important;
+  border-color: #881C15 !important;
+  transform: none !important;
+}
+.btn-vintage.gold {
+  background: #A8241C !important;
+  color: #EFE6CF !important;
+  border-color: #A8241C !important;
+}
+.btn-vintage.secondary {
+  background: transparent !important;
+  color: #231C14 !important;
+  border: 1.5px solid #231C14 !important;
+  box-shadow: none !important;
+}
+.btn-vintage.secondary:hover:not(:disabled) {
+  background: rgba(35, 28, 20, 0.08) !important;
+  color: #A8241C !important;
+  border-color: #A8241C !important;
+}
+
+/* Nút chọn mẫu / chế độ / kích thước phẳng sắc cạnh */
+.preset-btn,
+.size-pill,
+.format-toggle-btn,
+.mask-mode-btn {
+  background: transparent;
+  color: #231C14;
+  border: 1px solid #231C14;
+  border-radius: 0;
+  box-shadow: none;
+}
+.preset-btn.active,
+.size-pill.active,
+.format-toggle-btn.active,
+.mask-mode-btn.keep.active,
+.mask-mode-btn.erase.active {
+  background: #A8241C !important;
+  color: #EFE6CF !important;
+  border-color: #A8241C !important;
+  box-shadow: none !important;
+}
+
+.format-toggle-group {
+  background: transparent;
+  border: 1px solid #231C14;
+  border-radius: 0;
+  padding: 0;
+}
+.format-toggle-btn {
+  border: none;
+  border-right: 1px solid #231C14;
+}
+.format-toggle-btn:last-child {
+  border-right: none;
+}
+
+.scroll-preview-pane {
+  border: 1px solid rgba(35, 28, 20, 0.35);
+  border-radius: 0;
+  box-shadow: none;
+}
+.scroll-preview-stage {
+  border: 1.5px solid #231C14;
+  border-radius: 0;
+}
+.scroll-preview-stats {
+  background: transparent;
+  border-top: 1px solid rgba(35, 28, 20, 0.25);
+  border-radius: 0;
+  color: #231C14;
+}
+
+.scroll-footer {
+  background: #EFE6CF;
+  border-top: 3px double #231C14;
+}
+
+.stat-box {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1.5px solid #231C14 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.stat-box .val {
+  color: #A8241C !important;
+}
+
+.inv-row {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(35, 28, 20, 0.22) !important;
+  border-radius: 0 !important;
+}
+.inv-row.active {
+  background: rgba(168, 36, 28, 0.1) !important;
+  border-bottom-color: #A8241C !important;
+}
+.inv-bar-fill {
+  background: #A8241C !important;
+}
+
+.quick-palette {
+  background: transparent !important;
+  border: 1px solid rgba(35, 28, 20, 0.32) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.cp-bead-item {
+  background: transparent;
+  border: 1px solid rgba(35, 28, 20, 0.35);
+  border-radius: 0;
+  color: #231C14;
+}
+.cp-bead-item:hover {
+  background: rgba(168, 36, 28, 0.08);
+  border-color: #A8241C;
+  transform: none;
+}
+.cp-custom-row {
+  background: transparent;
+  border: none;
+  border-top: 1.5px solid #231C14;
+  border-radius: 0;
+}
+.cp-check {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #A8241C;
+}
+
+.mask-toolbar {
+  border: 1px solid rgba(35, 28, 20, 0.35);
+  border-radius: 0;
+}
+
+/* Panel Dynamic Island đồng bộ giấy dó mực tàu */
+.dynamic-island-panel {
+  background: #EFE6CF !important;
+  color: #231C14 !important;
+  border: 1.5px solid #231C14 !important;
+  border-radius: 4px !important;
+  box-shadow: 0 20px 44px rgba(35, 28, 20, 0.45) !important;
+}
+.dynamic-island-panel .settings-head {
+  font-family: 'Charm', Georgia, serif !important;
+  font-size: 20px;
+  color: #231C14 !important;
+  border-bottom: 3px double #231C14 !important;
+}
+.dynamic-island-panel .settings-ai-tag {
+  color: #5B4D3E !important;
+  font-family: 'Be Vietnam Pro', sans-serif !important;
+}
+.dynamic-island-panel .settings-section-label {
+  color: #A8241C !important;
+  font-weight: 700;
+}
+.dynamic-island-panel .nav-btn,
+.dynamic-island-panel .toc-item,
+.dynamic-island-panel .settings-chip {
+  background: transparent !important;
+  color: #231C14 !important;
+  border: 1px solid #231C14 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.dynamic-island-panel .toc-item.active,
+.dynamic-island-panel .settings-chip.active,
+.dynamic-island-panel .toc-item:hover,
+.dynamic-island-panel .settings-chip:hover,
+.dynamic-island-panel .nav-btn:hover:not(:disabled) {
+  background: #A8241C !important;
+  color: #EFE6CF !important;
+  border-color: #A8241C !important;
+}
+.dynamic-island-panel .settings-actions {
+  border-top: 1px solid rgba(35, 28, 20, 0.3) !important;
+}

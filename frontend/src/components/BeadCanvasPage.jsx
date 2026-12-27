@@ -196,7 +196,7 @@ export default function BeadCanvasPage({
               disabled={isExporting}
               onClick={onExportPng}
             >
-              ⬇ PNG
+              Tải PNG
             </button>
             <button
               type="button"
@@ -206,14 +206,14 @@ export default function BeadCanvasPage({
               onClick={onExportPdf}
               title="Xuất PDF 300 DPI chia bảng 29×29 ô"
             >
-              {isExporting ? '⏳ Đang xuất...' : '📄 PDF 300 DPI'}
+              {isExporting ? 'Đang xuất...' : 'PDF 300 DPI'}
             </button>
           </div>
         </div>
 
         {pieces > 1 && (
           <div className="warn-banner">
-            ⚠️ Mẫu hiện có <strong>{pieces} mảnh rời</strong> nhau — sau khi ủi sẽ không dính liền.
+            Mẫu hiện có <strong>{pieces} mảnh rời</strong> nhau — sau khi ủi sẽ không dính liền.
           </div>
         )}
 
@@ -260,17 +260,17 @@ export default function BeadCanvasPage({
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--vermilion-dark)' }}>
-            ✏ Cọ: <span style={{ color: 'var(--ink)' }}>{activeBrush ? `${activeBrush.code} - ${activeBrush.name}` : 'Chưa chọn'}</span>
+          <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--vermilion)' }}>
+            Cọ: <span style={{ color: 'var(--ink)' }}>{activeBrush ? `${activeBrush.code} - ${activeBrush.name}` : 'Chưa chọn'}</span>
           </span>
           <button
             type="button"
             className="btn-vintage secondary"
-            style={{ padding: '2px 9px', fontSize: 10.5 }}
+            style={{ padding: '3px 10px', fontSize: 10.5 }}
             disabled={!canUndo}
             onClick={onUndo}
           >
-            ↩ Hoàn tác
+            Hoàn tác
           </button>
         </div>
 
@@ -281,7 +281,7 @@ export default function BeadCanvasPage({
             title="Tẩy (biến thành ô trống)"
             onClick={() => onSelectBrush(-1)}
           >
-            ✕
+            X
           </button>
           {palette.map((b, idx) => (
             <button

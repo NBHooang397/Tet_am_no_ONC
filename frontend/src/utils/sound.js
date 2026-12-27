@@ -239,3 +239,151 @@ export function playCurtainOpenSound() {
   gain.connect(ctx.destination);
   src.start();
 }
+
+// ===== ÂM THANH LỬA CỦI CHÁY LÁCH TÁCH KHI NẤU BÁNH CHƯNG =====
+let fireRumbleSrc = null;
+let fireMasterGain = null;
+let firePopTimer = null;
+
+export function startFireCrackleSound(volume = 0.45) {
+  const ctx = ensureCtx();
+  if (!ctx) return;
+  if (fireMasterGain) {
+    setFireCrackleVolume(volume);
+    return;
+  }
+
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.001, ctx.currentTime);
+  master.gain.linearRampToValueAtTime(Math.max(0.001, Math.min(1, volume)), ctx.currentTime + 0.55);
+  master.connect(ctx.destination);
+  fireMasterGain = master;
+
+  // Lớp nền lửa rì rầm ấm áp (filtered brown-ish noise loop)
+  const loopLen = ctx.sampleRate * 3;
+  const buf = ctx.createBuffer(1, loopLen, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < loopLen; i++) {
+    const white = Math.random() * 2 - 1;
+    last = (last + 0.045 * white) / 1.045;
+    data[i] = last * 2.8;
+  }
+
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(240, ctx.currentTime);
+
+  const rumbleGain = ctx.createGain();
+  rumbleGain.gain.value = 0.34;
+
+  src.connect(lp);
+  lp.connect(rumbleGain);
+  rumbleGain.connect(master);
+  src.start();
+  fireRumbleSrc = src;
+
+  // Lớp tiếng củi nổ lách tách ngẫu nhiên
+  const schedulePop = () => {
+    if (!fireMasterGain || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const popCount = Math.random() < 0.35 ? 2 : 1;
+    for (let k = 0; k < popCount; k++) {
+      const t = now + k * (0.02 + Math.random() * 0.06);
+      const dur = 0.012 + Math.random() * 0.026;
+      const samples = Math.max(64, Math.floor(audioCtx.sampleRate * dur));
+      const pBuf = audioCtx.createBuffer(1, samples, audioCtx.sampleRate);
+      const pd = pBuf.getChannelData(0);
+      for (let i = 0; i < samples; i++) {
+        const env = Math.pow(1 - i / samples, 2.4);
+        pd[i] = (Math.random() * 2 - 1) * env;
+      }
+
+      const pSrc = audioCtx.createBufferSource();
+      pSrc.buffer = pBuf;
+
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1400 + Math.random() * 2400, t);
+      bp.Q.value = 1.6 + Math.random() * 2.0;
+
+      const pg = audioCtx.createGain();
+      pg.gain.setValueAtTime(0.08 + Math.random() * 0.14, t);
+
+      pSrc.connect(bp);
+      bp.connect(pg);
+      pg.connect(master);
+      pSrc.start(t);
+    }
+
+    const nextMs = 110 + Math.random() * 440;
+    firePopTimer = setTimeout(schedulePop, nextMs);
+  };
+  schedulePop();
+}
+
+export function setFireCrackleVolume(volume) {
+  if (!fireMasterGain || !audioCtx) return;
+  const v = Math.max(0.001, Math.min(1, volume));
+  fireMasterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+  fireMasterGain.gain.linearRampToValueAtTime(v, audioCtx.currentTime + 0.3);
+}
+
+export function stopFireCrackleSound() {
+  if (firePopTimer) {
+    clearTimeout(firePopTimer);
+    firePopTimer = null;
+  }
+  const src = fireRumbleSrc;
+  const master = fireMasterGain;
+  fireRumbleSrc = null;
+  fireMasterGain = null;
+  if (src) {
+    try {
+      src.stop();
+      src.disconnect();
+    } catch {
+      // ignore if already stopped
+    }
+  }
+  if (master) {
+    try {
+      master.disconnect();
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export function playFireWhooshBurst() {
+  const ctx = ensureCtx();
+  if (!ctx) return;
+  const dur = 0.52;
+  const samples = Math.floor(ctx.sampleRate * dur);
+  const buf = ctx.createBuffer(1, samples, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < samples; i++) {
+    const t = i / samples;
+    const env = Math.sin(t * Math.PI) * Math.pow(1 - t, 0.5);
+    d[i] = (Math.random() * 2 - 1) * env * 0.4;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'lowpass';
+  bp.frequency.setValueAtTime(220, ctx.currentTime);
+  bp.frequency.exponentialRampToValueAtTime(920, ctx.currentTime + dur * 0.35);
+  bp.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + dur);
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.001, ctx.currentTime);
+  gain.gain.linearRampToValueAtTime(0.28, ctx.currentTime + 0.08);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+  src.connect(bp);
+  bp.connect(gain);
+  gain.connect(ctx.destination);
+  src.start();
+}

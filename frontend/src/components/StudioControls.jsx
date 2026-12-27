@@ -61,10 +61,10 @@ export default function StudioControls({
             hidden
             onChange={(e) => handleFiles(e.target.files?.[0])}
           />
-          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--vermilion-dark)' }}>
-            {hasUploadedFile ? `📷 ${uploadedFileName}` : '📷 Kéo thả ảnh hoặc nhấn để tải ảnh'}
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--vermilion)' }}>
+            {hasUploadedFile ? uploadedFileName : 'Kéo thả ảnh hoặc nhấn để tải ảnh'}
           </div>
-          <div style={{ fontSize: 10, color: 'var(--ink-soft)', marginTop: 1 }}>
+          <div style={{ fontSize: 10.5, color: 'var(--ink-soft)', marginTop: 2 }}>
             PNG, JPG, WebP — Tự động tách nền &amp; ánh xạ màu hạt
           </div>
         </div>
@@ -72,9 +72,9 @@ export default function StudioControls({
         {/* 3 mẫu Tết có sẵn */}
         <div className="preset-row">
           {[
-            { id: 'mai', label: '🌼 Hoa Mai' },
-            { id: 'banhchung', label: '🟩 Bánh Chưng' },
-            { id: 'denlong', label: '🏮 Đèn Lồng' },
+            { id: 'mai', label: 'Hoa Mai' },
+            { id: 'banhchung', label: 'Bánh Chưng' },
+            { id: 'denlong', label: 'Đèn Lồng' },
           ].map((p) => (
             <button
               key={p.id}
@@ -222,13 +222,13 @@ export default function StudioControls({
                 style={{ padding: '4px 11px', fontSize: 11.2 }}
                 onClick={onOpenMaskEditor}
               >
-                ✂️ Tự chỉnh vùng tách nền
+                Tự chỉnh vùng tách nền
               </button>
             )}
           </div>
           {params.mode !== '1to1' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
-              <span style={{ fontSize: 10.5, fontWeight: 700, whiteSpace: 'nowrap' }}>Viền ngoài:</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
+              <span style={{ fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' }}>Viền ngoài</span>
               <select
                 className="vintage-select"
                 value={params.outlineMode}
@@ -242,8 +242,8 @@ export default function StudioControls({
           )}
         </div>
         {isProcessing && (
-          <div style={{ fontSize: 10.5, color: 'var(--vermilion)', marginTop: 6, fontWeight: 700 }}>
-            ⏳ Đang chuyển đổi ảnh thành mẫu hạt...
+          <div style={{ fontSize: 11, color: 'var(--vermilion)', marginTop: 6, fontWeight: 600 }}>
+            Đang chuyển đổi ảnh thành mẫu hạt...
           </div>
         )}
       </div>

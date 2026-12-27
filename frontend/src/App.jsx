@@ -27,8 +27,12 @@ import {
   playCatMeow,
   playChickenCluck,
   playDogBark,
+  playFireWhooshBurst,
   playPageFlipSound,
+  setFireCrackleVolume,
+  startFireCrackleSound,
   startSpringBgm,
+  stopFireCrackleSound,
   stopSpringBgm,
 } from './utils/sound.js';
 
@@ -132,8 +136,16 @@ export default function App() {
     return () => {
       alive = false;
       stopSpringBgm();
+      stopFireCrackleSound();
     };
   }, []);
+
+  // Điều chỉnh âm lượng tiếng lửa cháy khi phóng to góc nhìn bếp bánh chưng
+  useEffect(() => {
+    if (!soundEnabled) return;
+    const nearFire = cameraView === 'kitchen' || activeStoryId === 'kitchen';
+    setFireCrackleVolume(nearFire ? 0.72 : 0.34);
+  }, [soundEnabled, cameraView, activeStoryId]);
 
   useEffect(() => {
     const c = drawPresetToCanvas('mai');
@@ -246,7 +258,7 @@ export default function App() {
       setCurrentSpread(clamped);
       setCameraView('book');
       if (clamped === 4) {
-        showToast('Cảm ơn các bạn rất nhiều ♥ Chúc mừng năm mới!');
+        showToast('Cảm ơn các bạn rất nhiều. Chúc mừng năm mới.');
       }
     },
     [currentSpread, soundEnabled, showToast]
@@ -258,14 +270,16 @@ export default function App() {
       if (next) {
         playPageFlipSound();
         startSpringBgm();
-        showToast('📻 Đài phát nhạc xuân đã bật!');
+        startFireCrackleSound(cameraView === 'kitchen' || activeStoryId === 'kitchen' ? 0.72 : 0.34);
+        showToast('Đài phát nhạc xuân và tiếng bếp lửa đã bật.');
       } else {
         stopSpringBgm();
-        showToast('📻 Đã tắt đài nhạc xuân');
+        stopFireCrackleSound();
+        showToast('Đã tắt âm thanh.');
       }
       return next;
     });
-  }, [showToast]);
+  }, [showToast, cameraView, activeStoryId]);
 
   const handle3DInteract = useCallback(
     (id, info) => {
@@ -288,6 +302,10 @@ export default function App() {
         if (id === 'cat') playCatMeow();
         else if (id === 'dog') playDogBark();
         else if (id === 'chicken') playChickenCluck();
+        else if (id === 'kitchen') {
+          playFireWhooshBurst();
+          startFireCrackleSound(0.76);
+        }
         setActiveModal(null);
         setActiveStoryId(id);
       } else if (id === 'aiScroll') {
@@ -526,7 +544,7 @@ export default function App() {
                   onClick={() => setActiveModal(null)}
                   title="Cuộn lại"
                 >
-                  ✕
+                  ×
                 </button>
               </div>
               <div className="scroll-inner-body">
@@ -563,14 +581,14 @@ export default function App() {
                   className="btn-vintage secondary"
                   onClick={() => setActiveModal(null)}
                 >
-                  Cuộn lại &amp; Xem khung 3D
+                  Cuộn lại và xem khung 3D
                 </button>
                 <button
                   type="button"
                   className="btn-vintage"
                   onClick={() => setActiveModal('editor2d')}
                 >
-                  Mở chấm sửa 2D →
+                  Mở bàn chấm hạt
                 </button>
               </div>
             </div>
@@ -597,7 +615,7 @@ export default function App() {
                   style={{ padding: '5px 10px', fontSize: 11.5 }}
                   onClick={() => setHighContrast((v) => !v)}
                 >
-                  {highContrast ? '◐ Tắt tương phản' : '◐ Tương phản'}
+                  {highContrast ? 'Tắt tương phản' : 'Tương phản'}
                 </button>
                 <button
                   type="button"
@@ -606,10 +624,10 @@ export default function App() {
                   onClick={() => {
                     setActiveModal(null);
                     handleGoSpread(3);
-                    showToast('Đã xác nhận mẫu! Lật sang Khung Ghép Hạt Hoàn Chỉnh.');
+                    showToast('Đã xác nhận mẫu. Lật sang Khung Ghép Hạt Hoàn Chỉnh.');
                   }}
                 >
-                  ✓ Xác nhận &amp; Sang trang hoàn chỉnh →
+                  Xác nhận và sang trang hoàn chỉnh
                 </button>
                 <button
                   type="button"
@@ -617,7 +635,7 @@ export default function App() {
                   onClick={() => setActiveModal(null)}
                   title="Đóng"
                 >
-                  ✕
+                  ×
                 </button>
               </div>
             </div>
@@ -706,7 +724,7 @@ export default function App() {
                 onClick={() => setColorPickerOpen(false)}
                 aria-label="Đóng"
               >
-                ✕
+                ×
               </button>
             </div>
             <div className="color-picker-body">
@@ -727,7 +745,7 @@ export default function App() {
                         <strong>{b.code}</strong>
                         <small>{b.name}</small>
                       </span>
-                      {exists && <span className="cp-check">✓</span>}
+                      {exists && <span className="cp-check">Đã có</span>}
                     </button>
                   );
                 })}

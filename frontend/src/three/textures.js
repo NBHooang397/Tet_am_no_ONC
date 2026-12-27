@@ -638,58 +638,74 @@ export function createRoofTileTexture() {
   return finalizeTexture(c, { repeatX: 2.2, repeatY: 1.5 });
 }
 
-export function createTetScrollTexture(words, withBlossom = true) {
-  const c = makeCanvas(220, 820);
+// Vẽ hoa văn triện cổ điển 4 góc câu đối / hoành phi
+function drawCornerMeander(ctx, x, y, size, flipX = 1, flipY = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(flipX, flipY);
+  ctx.beginPath();
+  ctx.moveTo(0, size);
+  ctx.lineTo(0, 0);
+  ctx.lineTo(size, 0);
+  ctx.lineTo(size, size * 0.68);
+  ctx.lineTo(size * 0.32, size * 0.68);
+  ctx.lineTo(size * 0.32, size * 0.32);
+  ctx.lineTo(size * 0.68, size * 0.32);
+  ctx.lineTo(size * 0.68, size * 0.50);
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function createTetScrollTexture(words) {
+  const c = makeCanvas(280, 1080);
   const ctx = c.getContext('2d');
-  const grad = ctx.createLinearGradient(0, 0, 0, 820);
-  grad.addColorStop(0, '#aa1e19');
-  grad.addColorStop(0.5, '#c82922');
-  grad.addColorStop(1, '#8c1713');
+
+  // Nền đỏ son trầm cổ điển
+  const grad = ctx.createLinearGradient(0, 0, 280, 0);
+  grad.addColorStop(0, '#8d1913');
+  grad.addColorStop(0.5, '#A8241C');
+  grad.addColorStop(1, '#841610');
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 220, 820);
+  ctx.fillRect(0, 0, 280, 1080);
 
-  // Viền hoa văn vàng
-  ctx.strokeStyle = '#edc96c';
-  ctx.lineWidth = 10;
-  ctx.strokeRect(10, 10, 200, 800);
+  // Viền kép nhũ vàng
+  ctx.strokeStyle = '#EED078';
+  ctx.lineWidth = 7;
+  ctx.strokeRect(14, 14, 252, 1052);
   ctx.lineWidth = 3;
-  ctx.strokeRect(24, 24, 172, 772);
+  ctx.strokeRect(27, 27, 226, 1026);
 
-  if (withBlossom) {
-    // Hoa mai vàng trang trí ở đầu và cuối câu đối
-    [
-      [62, 86, 16],
-      [158, 102, 13],
-      [110, 72, 11],
-      [64, 728, 16],
-      [154, 714, 13],
-      [112, 746, 11],
-    ].forEach(([bx, by, br]) => {
-      ctx.fillStyle = '#f8d264';
-      for (let i = 0; i < 5; i++) {
-        const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
-        ctx.beginPath();
-        ctx.arc(bx + Math.cos(a) * br * 0.65, by + Math.sin(a) * br * 0.65, br * 0.45, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = '#c45a12';
-      ctx.beginPath();
-      ctx.arc(bx, by, br * 0.25, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  }
+  // Hoa văn triện 4 góc
+  ctx.strokeStyle = '#EED078';
+  ctx.lineWidth = 3.5;
+  ctx.lineCap = 'square';
+  ctx.lineJoin = 'miter';
+  const m = 44;
+  drawCornerMeander(ctx, 37, 37, m, 1, 1);
+  drawCornerMeander(ctx, 243, 37, m, -1, 1);
+  drawCornerMeander(ctx, 37, 1043, m, 1, -1);
+  drawCornerMeander(ctx, 243, 1043, m, -1, -1);
 
-  ctx.fillStyle = '#fff0b2';
-  ctx.font = 'bold 62px "Dancing Script", Georgia, serif';
+  // Mỗi hàng một chữ, căn thẳng hàng tuyệt đối giữa 2 vế
+  ctx.fillStyle = '#F3CE68';
+  ctx.shadowColor = 'rgba(42, 6, 4, 0.55)';
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetY = 2;
+  ctx.font = '700 66px "Charmonman", "Charm", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const startY = 165;
-  const avail = 490;
-  const step = avail / Math.max(words.length, 1);
+
+  const topY = 128;
+  const botY = 952;
+  const count = Math.max(words.length, 1);
+  const step = (botY - topY) / count;
   words.forEach((w, i) => {
-    ctx.fillText(w, 110, startY + i * step + step * 0.48);
+    const cy = topY + step * (i + 0.5);
+    ctx.fillText(w, 140, cy);
   });
 
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
   return finalizeTexture(c);
 }
 
@@ -702,9 +718,9 @@ export function createDiamondBannerTexture(char = 'Tết') {
   ctx.save();
   ctx.translate(192, 192);
   ctx.rotate(Math.PI / 4);
-  ctx.fillStyle = '#ba1f1a';
+  ctx.fillStyle = '#A8241C';
   ctx.fillRect(-124, -124, 248, 248);
-  ctx.strokeStyle = '#f2cc6b';
+  ctx.strokeStyle = '#EED078';
   ctx.lineWidth = 14;
   ctx.strokeRect(-120, -120, 240, 240);
   ctx.lineWidth = 4;
@@ -712,38 +728,58 @@ export function createDiamondBannerTexture(char = 'Tết') {
   ctx.restore();
 
   // Chữ thư pháp đứng thẳng cân đối chính giữa
-  ctx.fillStyle = '#fff0ab';
+  ctx.fillStyle = '#F3CE68';
   ctx.shadowColor = 'rgba(42, 6, 4, 0.72)';
-  ctx.shadowBlur = 10;
-  ctx.font = 'bold 118px "Dancing Script", Georgia, serif';
+  ctx.shadowBlur = 8;
+  ctx.font = '700 104px "Charmonman", "Charm", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(char, 192, 196);
+  ctx.fillText(char, 192, 198);
   ctx.shadowBlur = 0;
   return finalizeTexture(c);
 }
 
-export function createBannerWideTexture(text = 'Chúc Mừng Năm Mới') {
-  const c = makeCanvas(1024, 200);
+export function createBannerWideTexture(text = 'Cung Chúc Tân Xuân') {
+  const c = makeCanvas(1280, 280);
   const ctx = c.getContext('2d');
-  const grad = ctx.createLinearGradient(0, 0, 1024, 0);
-  grad.addColorStop(0, '#901714');
-  grad.addColorStop(0.5, '#c82620');
-  grad.addColorStop(1, '#901714');
+
+  // Nền đỏ son cổ điển
+  const grad = ctx.createLinearGradient(0, 0, 0, 280);
+  grad.addColorStop(0, '#8d1913');
+  grad.addColorStop(0.5, '#A8241C');
+  grad.addColorStop(1, '#7f150f');
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 1024, 200);
+  ctx.fillRect(0, 0, 1280, 280);
 
-  ctx.strokeStyle = '#f2ce6d';
-  ctx.lineWidth = 12;
-  ctx.strokeRect(10, 10, 1004, 180);
-  ctx.lineWidth = 3;
-  ctx.strokeRect(26, 26, 972, 148);
+  // Viền kép nhũ vàng
+  ctx.strokeStyle = '#EED078';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(16, 16, 1248, 248);
+  ctx.lineWidth = 3.5;
+  ctx.strokeRect(32, 32, 1216, 216);
 
-  ctx.fillStyle = '#fff0b2';
-  ctx.font = 'bold 82px "Dancing Script", Georgia, serif';
+  // Hoa văn triện 4 góc
+  ctx.strokeStyle = '#EED078';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'square';
+  ctx.lineJoin = 'miter';
+  const m = 58;
+  drawCornerMeander(ctx, 44, 44, m, 1, 1);
+  drawCornerMeander(ctx, 1236, 44, m, -1, 1);
+  drawCornerMeander(ctx, 44, 236, m, 1, -1);
+  drawCornerMeander(ctx, 1236, 236, m, -1, -1);
+
+  ctx.fillStyle = '#F3CE68';
+  ctx.shadowColor = 'rgba(42, 6, 4, 0.58)';
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 3;
+  ctx.font = '700 88px "Charmonman", "Charm", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, 512, 104);
+  ctx.fillText(text, 640, 146);
+
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
   return finalizeTexture(c);
 }
 

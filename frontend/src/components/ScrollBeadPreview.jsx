@@ -94,14 +94,14 @@ export default function ScrollBeadPreview({
             className={`format-toggle-btn ${roundBeads ? 'active' : ''}`}
             onClick={() => onChangeFormat(true)}
           >
-            ● Hạt tròn
+            Hạt tròn
           </button>
           <button
             type="button"
             className={`format-toggle-btn ${!roundBeads ? 'active' : ''}`}
             onClick={() => onChangeFormat(false)}
           >
-            ■ Pixel
+            Pixel
           </button>
         </div>
       </div>

@@ -149,38 +149,91 @@ function buildRedEnvelopeGarland(count = 4) {
   return g;
 }
 
+// Đèn lồng hội an / Tết chi tiết: nan tre uốn cong 8 múi, lõi sáng ấm, cổ đồng vàng, tua rua nhiều sợi
 function buildLantern(scale = 1.05) {
   const g = new THREE.Group();
-  const cord = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.01, 0.01, 0.34, 6),
-    new THREE.MeshStandardMaterial({ color: 0x6b1411 })
-  );
-  cord.position.y = 0.32;
+  const cordMat = new THREE.MeshStandardMaterial({ color: 0x5c110d, roughness: 0.8 });
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.36, 8), cordMat);
+  cord.position.y = 0.36;
   g.add(cord);
 
-  const capMat = new THREE.MeshStandardMaterial({ color: 0xe3ba54, metalness: 0.5, roughness: 0.35 });
-  const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.05, 14), capMat);
-  topCap.position.y = 0.15;
-  const botCap = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.08, 0.05, 14), capMat);
-  botCap.position.y = -0.15;
-  g.add(topCap, botCap);
+  // Vòng treo nhỏ trên đỉnh
+  const ringTop = new THREE.Mesh(
+    new THREE.TorusGeometry(0.032, 0.008, 8, 16),
+    new THREE.MeshStandardMaterial({ color: 0xe6be56, metalness: 0.65, roughness: 0.3 })
+  );
+  ringTop.position.y = 0.21;
+  g.add(ringTop);
 
+  const capMat = new THREE.MeshStandardMaterial({ color: 0xd9a838, metalness: 0.55, roughness: 0.32 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xf4d26a, metalness: 0.6, roughness: 0.28 });
+
+  // Nắp trên và đáy dưới 2 tầng
+  const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.125, 0.048, 18), capMat);
+  topCap.position.y = 0.17;
+  const topRim = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.012, 8, 20), rimMat);
+  topRim.rotation.x = Math.PI / 2;
+  topRim.position.y = 0.15;
+
+  const botCap = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.075, 0.048, 18), capMat);
+  botCap.position.y = -0.17;
+  const botRim = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.012, 8, 20), rimMat);
+  botRim.rotation.x = Math.PI / 2;
+  botRim.position.y = -0.15;
+  g.add(topCap, topRim, botCap, botRim);
+
+  // Lõi đèn phát sáng ấm dịu bên trong
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(0.12, 14, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffd578 })
+  );
+  g.add(core);
+
+  // Bầu lụa đỏ son
   const body = new THREE.Mesh(
-    new THREE.SphereGeometry(0.2, 18, 14),
+    new THREE.SphereGeometry(0.215, 22, 16),
     new THREE.MeshStandardMaterial({
-      color: 0xc8221b,
+      color: 0xb81e18,
       emissive: 0x8f1a0f,
-      emissiveIntensity: 0.44,
-      roughness: 0.5,
+      emissiveIntensity: 0.48,
+      roughness: 0.46,
+      transparent: true,
+      opacity: 0.94,
     })
   );
-  body.scale.set(1.08, 0.84, 1.08);
+  body.scale.set(1.12, 0.85, 1.12);
   body.castShadow = true;
   g.add(body);
 
-  const tassel = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.045, 0.22, 8), capMat);
-  tassel.position.y = -0.29;
-  g.add(tassel);
+  // 8 nan tre dọc tạo múi lồng đèn nổi khối
+  const ribMat = new THREE.MeshStandardMaterial({ color: 0xe3b952, metalness: 0.45, roughness: 0.4 });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(0.188, 0.0085, 6, 20), ribMat);
+    rib.scale.set(1.24, 0.94, 1.0);
+    rib.rotation.y = a;
+    g.add(rib);
+  }
+
+  // Nút thắt trang trí dưới đáy + chùm tua rua vàng 6 sợi
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), rimMat);
+  knot.position.y = -0.22;
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.04, 0.025, 10), capMat);
+  collar.position.y = -0.255;
+  g.add(knot, collar);
+
+  for (let s = 0; s < 6; s++) {
+    const a = (s / 6) * Math.PI * 2;
+    const strand = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.006, 0.009, 0.22, 6),
+      s % 2 === 0 ? rimMat : capMat
+    );
+    strand.position.set(Math.cos(a) * 0.018, -0.37, Math.sin(a) * 0.018);
+    strand.rotation.z = Math.cos(a) * 0.06;
+    strand.rotation.x = Math.sin(a) * 0.06;
+    g.add(strand);
+  }
+
   g.scale.setScalar(scale);
   return g;
 }
@@ -703,91 +756,278 @@ function buildDetailedTeaSet() {
   return g;
 }
 
+// Mâm ngũ quả Tết chi tiết: đĩa bồng gốm viền vàng/lam, nải chuối xanh 2 tầng, bưởi vàng có cuống lá,
+// thanh long có tai xanh, mãng cầu na, quýt chín và táo đỏ
 function buildFiveFruitPlatter() {
   const g = new THREE.Group();
-  const foot = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.13, 0.17, 0.09, 16),
-    new THREE.MeshStandardMaterial({ color: 0xd1a244, metalness: 0.45, roughness: 0.35 })
-  );
-  foot.position.y = 0.045;
-  const plate = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.35, 0.19, 0.06, 20),
-    new THREE.MeshStandardMaterial({ color: 0xf4e6ca, roughness: 0.32 })
-  );
-  plate.position.y = 0.11;
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9ad42, metalness: 0.52, roughness: 0.32 });
+  const porcelainMat = new THREE.MeshStandardMaterial({ color: 0xf6ebd4, roughness: 0.28, metalness: 0.04 });
+  const blueRimMat = new THREE.MeshStandardMaterial({ color: 0x264b7c, roughness: 0.35 });
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0x4b331b, roughness: 0.85 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f6d31, roughness: 0.65, side: THREE.DoubleSide });
+
+  // Chân đế đĩa bồng + viền chỉ đồng vàng & men lam
+  const footBase = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.195, 0.035, 24), porcelainMat);
+  footBase.position.y = 0.018;
+  const footStem = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.135, 0.075, 20), goldMat);
+  footStem.position.y = 0.07;
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.21, 0.068, 28), porcelainMat);
+  plate.position.y = 0.125;
   plate.castShadow = true;
-  g.add(foot, plate);
+  plate.receiveShadow = true;
+  const plateRimGold = new THREE.Mesh(new THREE.TorusGeometry(0.386, 0.011, 8, 32), goldMat);
+  plateRimGold.rotation.x = Math.PI / 2;
+  plateRimGold.position.y = 0.158;
+  const plateRimBlue = new THREE.Mesh(new THREE.TorusGeometry(0.355, 0.006, 6, 32), blueRimMat);
+  plateRimBlue.rotation.x = Math.PI / 2;
+  plateRimBlue.position.y = 0.156;
+  g.add(footBase, footStem, plate, plateRimGold, plateRimBlue);
 
-  const bananaMat = new THREE.MeshStandardMaterial({ color: 0x629e38, roughness: 0.62 });
+  // Nải chuối xanh 2 tầng ôm gọn đáy mâm
+  const bananaMat = new THREE.MeshStandardMaterial({ color: 0x5c9b32, roughness: 0.56 });
+  const bananaTipMat = new THREE.MeshStandardMaterial({ color: 0x3b2c1a, roughness: 0.9 });
+  [
+    { count: 6, r: 0.24, y: 0.195, zOff: -0.09, tilt: 0.42 },
+    { count: 4, r: 0.175, y: 0.235, zOff: -0.145, tilt: 0.26 },
+  ].forEach((tier) => {
+    for (let i = 0; i < tier.count; i++) {
+      const ang = -0.82 + (i / (tier.count - 1)) * 1.64;
+      const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.029, 0.175, 6, 10), bananaMat);
+      b.position.set(Math.sin(ang) * tier.r, tier.y, tier.zOff + Math.cos(ang) * 0.055);
+      b.rotation.z = -ang * 0.58;
+      b.rotation.x = tier.tilt;
+      b.castShadow = true;
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.01, 6, 6), bananaTipMat);
+      tip.position.set(0, -0.105, 0);
+      b.add(tip);
+      g.add(b);
+    }
+  });
+
+  // Quả bưởi vàng chính giữa có cuống & 2 lá xanh bóng
+  const pomelo = new THREE.Mesh(
+    new THREE.SphereGeometry(0.132, 20, 14),
+    new THREE.MeshStandardMaterial({ color: 0xd9c236, roughness: 0.52 })
+  );
+  pomelo.scale.set(1.04, 0.96, 1.04);
+  pomelo.position.set(0, 0.255, -0.01);
+  pomelo.castShadow = true;
+  const pomStem = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.012, 0.06, 6), stemMat);
+  pomStem.position.set(0, 0.39, -0.01);
+  pomStem.rotation.z = 0.12;
+  const leafGeo = new THREE.SphereGeometry(0.052, 8, 6);
+  const pLeaf1 = new THREE.Mesh(leafGeo, leafMat);
+  pLeaf1.scale.set(1.4, 0.18, 0.65);
+  pLeaf1.position.set(0.048, 0.385, 0.0);
+  pLeaf1.rotation.z = -0.35;
+  const pLeaf2 = pLeaf1.clone();
+  pLeaf2.position.set(-0.045, 0.382, 0.01);
+  pLeaf2.rotation.z = 0.42;
+  g.add(pomelo, pomStem, pLeaf1, pLeaf2);
+
+  // Thanh long đỏ rực có tai xanh
+  const dragon = new THREE.Mesh(
+    new THREE.SphereGeometry(0.082, 14, 12),
+    new THREE.MeshStandardMaterial({ color: 0xc92556, roughness: 0.46 })
+  );
+  dragon.scale.set(1.12, 0.95, 0.95);
+  dragon.position.set(-0.165, 0.21, 0.11);
+  dragon.castShadow = true;
   for (let i = 0; i < 6; i++) {
-    const ang = -0.75 + i * 0.3;
-    const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.17, 5, 8), bananaMat);
-    b.position.set(Math.sin(ang) * 0.21, 0.2, -0.1 + Math.cos(ang) * 0.05);
-    b.rotation.z = -ang * 0.55;
-    b.rotation.x = 0.35;
-    b.castShadow = true;
-    g.add(b);
+    const a = (i / 6) * Math.PI * 2;
+    const fin = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.058, 4), new THREE.MeshStandardMaterial({ color: 0x4b9435, roughness: 0.6 }));
+    fin.position.set(Math.cos(a) * 0.068, Math.sin(a) * 0.032, 0.045);
+    fin.rotation.z = a - Math.PI / 2;
+    dragon.add(fin);
   }
+  g.add(dragon);
 
-  const pomelo = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), new THREE.MeshStandardMaterial({ color: 0xd7c438, roughness: 0.55 }));
-  pomelo.position.set(0, 0.23, 0.02);
-  const dragon = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), new THREE.MeshStandardMaterial({ color: 0xc92a58, roughness: 0.5 }));
-  dragon.position.set(-0.15, 0.18, 0.11);
-  const orange1 = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), new THREE.MeshStandardMaterial({ color: 0xf07b1e, roughness: 0.45 }));
-  orange1.position.set(0.15, 0.17, 0.12);
-  const orange2 = orange1.clone();
-  orange2.position.set(0.02, 0.17, 0.19);
-  const apple = new THREE.Mesh(new THREE.SphereGeometry(0.056, 10, 8), new THREE.MeshStandardMaterial({ color: 0xc82620, roughness: 0.4 }));
-  apple.position.set(0.18, 0.18, -0.02);
-  g.add(pomelo, dragon, orange1, orange2, apple);
+  // Mãng cầu na xanh sần
+  const custardMat = new THREE.MeshStandardMaterial({ color: 0x739c44, roughness: 0.72 });
+  const custard = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), custardMat);
+  custard.position.set(-0.05, 0.205, 0.2);
+  custard.castShadow = true;
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const bump = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), custardMat);
+    bump.position.set(Math.cos(a) * 0.056, 0.015 + (i % 2) * 0.02, Math.sin(a) * 0.056);
+    custard.add(bump);
+  }
+  g.add(custard);
+
+  // Cặp quýt chín có lá + táo đỏ bóng có cuống
+  const orangeMat = new THREE.MeshStandardMaterial({ color: 0xf27d1c, roughness: 0.42 });
+  [
+    [0.145, 0.20, 0.135, 0.058],
+    [0.06, 0.195, 0.215, 0.052],
+  ].forEach(([ox, oy, oz, r]) => {
+    const org = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), orangeMat);
+    org.scale.set(1.06, 0.9, 1.06);
+    org.position.set(ox, oy, oz);
+    org.castShadow = true;
+    const oLeaf = new THREE.Mesh(leafGeo, leafMat);
+    oLeaf.scale.set(0.75, 0.14, 0.38);
+    oLeaf.position.set(0.02, r * 0.88, 0);
+    oLeaf.rotation.z = -0.3;
+    org.add(oLeaf);
+    g.add(org);
+  });
+
+  const apple = new THREE.Mesh(
+    new THREE.SphereGeometry(0.058, 12, 10),
+    new THREE.MeshStandardMaterial({ color: 0xb8201b, roughness: 0.32, metalness: 0.06 })
+  );
+  apple.position.set(0.195, 0.208, -0.005);
+  apple.castShadow = true;
+  const aStem = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.006, 0.04, 5), stemMat);
+  aStem.position.set(0, 0.065, 0);
+  apple.add(aStem);
+  g.add(apple);
 
   tagInteractive(g, 'platter', 'Mâm ngũ quả Tết (nhấn để xem ý nghĩa)');
   return g;
 }
 
+// Hộp mứt bánh kẹo Tết lục giác sơn mài đỏ: vách ngăn vàng 6 ô, từng loại mứt thật & bao lì xì có viền vàng
 function buildCandyBoxAndEnvelopes() {
   const g = new THREE.Group();
-  const boxMat = new THREE.MeshStandardMaterial({ color: 0xb6201a, roughness: 0.42, metalness: 0.15 });
-  const goldMat = new THREE.MeshStandardMaterial({ color: 0xe7c162, metalness: 0.6, roughness: 0.3 });
+  const boxMat = new THREE.MeshStandardMaterial({ color: 0x9f1c16, roughness: 0.36, metalness: 0.18 });
+  const innerMat = new THREE.MeshStandardMaterial({ color: 0x4b120e, roughness: 0.65 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xe9c462, metalness: 0.68, roughness: 0.26 });
 
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.3, 0.1, 6), boxMat);
-  base.position.y = 0.05;
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.32, 0.11, 6), boxMat);
+  base.position.y = 0.055;
   base.castShadow = true;
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.305, 0.015, 6, 6), goldMat);
+  const innerFloor = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.015, 6), innerMat);
+  innerFloor.position.y = 0.105;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.335, 0.016, 8, 6), goldMat);
   rim.rotation.x = Math.PI / 2;
-  rim.position.y = 0.1;
-  g.add(base, rim);
+  rim.position.y = 0.11;
+  g.add(base, innerFloor, rim);
 
-  const candyColors = [0xf8f3e6, 0xf2c94c, 0xc82a22, 0xd8a85e, 0x8cc654, 0xed7b2b];
+  // 6 vách ngăn vàng chia 6 ngăn quanh ô tròn giữa
   for (let i = 0; i < 6; i++) {
     const a = (i * Math.PI * 2) / 6;
-    const mound = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.078, 0.094, 0.055, 8),
-      new THREE.MeshStandardMaterial({ color: candyColors[i], roughness: 0.65 })
-    );
-    mound.position.set(Math.cos(a) * 0.152, 0.105, Math.sin(a) * 0.152);
-    g.add(mound);
+    const div = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.048, 0.012), goldMat);
+    div.position.set(Math.cos(a) * 0.19, 0.112, Math.sin(a) * 0.19);
+    div.rotation.y = -a;
+    g.add(div);
   }
-  const centerCandy = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffd54a }));
-  centerCandy.position.set(0, 0.125, 0);
-  g.add(centerCandy);
+  const centerCup = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.088, 0.055, 16), goldMat);
+  centerCup.position.y = 0.112;
+  g.add(centerCup);
 
-  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.3, 0.032, 6), boxMat);
-  lid.position.set(-0.34, 0.12, -0.2);
-  lid.rotation.set(0.35, 0.4, -0.82);
-  g.add(lid);
+  // Hạt dưa đỏ nâu trong ô trung tâm
+  const seedMat = new THREE.MeshStandardMaterial({ color: 0x7c1c18, roughness: 0.55 });
+  for (let s = 0; s < 14; s++) {
+    const sa = (s / 14) * Math.PI * 2;
+    const sr = s % 2 === 0 ? 0.04 : 0.068;
+    const seed = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), seedMat);
+    seed.scale.set(1.4, 0.45, 0.72);
+    seed.position.set(Math.cos(sa) * sr, 0.145 + (s % 3) * 0.008, Math.sin(sa) * sr);
+    seed.rotation.y = sa;
+    g.add(seed);
+  }
 
+  // Từng ngăn 6 loại bánh mứt đặc trưng:
+  // 0: mứt dừa cuộn trắng, 1: mứt gừng vàng, 2: kẹo đỏ xoắn giấy, 3: kẹo lạc mè, 4: mứt bí xanh ngọc, 5: mứt cà rốt cam
+  const slotMakers = [
+    (cx, cz) => {
+      const m = new THREE.MeshStandardMaterial({ color: 0xf7efe0, roughness: 0.65 });
+      for (let k = -1; k <= 1; k++) {
+        const roll = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.012, 6, 12), m);
+        roll.position.set(cx + k * 0.036, 0.132, cz + (k % 2) * 0.02);
+        roll.rotation.x = Math.PI / 2 - 0.3;
+        g.add(roll);
+      }
+    },
+    (cx, cz) => {
+      const m = new THREE.MeshStandardMaterial({ color: 0xefbf45, roughness: 0.5 });
+      for (let k = 0; k < 4; k++) {
+        const slice = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.014, 0.038), m);
+        slice.position.set(cx + (k - 1.5) * 0.022, 0.125 + k * 0.009, cz + (k % 2) * 0.02);
+        slice.rotation.y = k * 0.5;
+        g.add(slice);
+      }
+    },
+    (cx, cz) => {
+      const m = new THREE.MeshStandardMaterial({ color: 0xc82520, roughness: 0.38 });
+      for (let k = -1; k <= 1; k++) {
+        const wrap = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.048, 5, 8), m);
+        wrap.rotation.z = Math.PI / 2;
+        wrap.rotation.y = k * 0.45;
+        wrap.position.set(cx + k * 0.028, 0.135, cz + k * 0.016);
+        g.add(wrap);
+        const end = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.025, 5), goldMat);
+        end.rotation.z = -Math.PI / 2;
+        end.position.set(0.048, 0, 0);
+        wrap.add(end);
+      }
+    },
+    (cx, cz) => {
+      const m = new THREE.MeshStandardMaterial({ color: 0xc99352, roughness: 0.72 });
+      for (let k = 0; k < 3; k++) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.024, 0.038), m);
+        bar.position.set(cx + (k - 1) * 0.018, 0.126 + k * 0.012, cz + (k - 1) * 0.026);
+        bar.rotation.y = 0.28 * k;
+        g.add(bar);
+      }
+    },
+    (cx, cz) => {
+      const m = new THREE.MeshStandardMaterial({ color: 0x8cc65c, roughness: 0.55 });
+      for (let k = 0; k < 4; k++) {
+        const cube = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.032, 0.045), m);
+        cube.position.set(cx + (k % 2 ? 0.028 : -0.028), 0.128 + Math.floor(k / 2) * 0.02, cz + (k < 2 ? -0.025 : 0.025));
+        cube.rotation.y = k * 0.35;
+        g.add(cube);
+      }
+    },
+    (cx, cz) => {
+      const m = new THREE.MeshStandardMaterial({ color: 0xe87324, roughness: 0.48 });
+      for (let k = 0; k < 3; k++) {
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.04, 0.018, 12), m);
+        disc.position.set(cx + (k - 1) * 0.026, 0.125 + k * 0.012, cz + (k % 2) * 0.018);
+        g.add(disc);
+      }
+    },
+  ];
+  for (let i = 0; i < 6; i++) {
+    const a = ((i + 0.5) * Math.PI * 2) / 6;
+    slotMakers[i](Math.cos(a) * 0.205, Math.sin(a) * 0.205);
+  }
+
+  // Nắp hộp lục giác nghiêng cạnh bên có viền vàng & núm cầm vàng
+  const lidGroup = new THREE.Group();
+  const lidBody = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.034, 6), boxMat);
+  const lidRim = new THREE.Mesh(new THREE.TorusGeometry(0.315, 0.014, 6, 6), goldMat);
+  lidRim.rotation.x = Math.PI / 2;
+  lidRim.position.y = 0.016;
+  const lidMedallion = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.01, 16), goldMat);
+  lidMedallion.position.y = 0.019;
+  const finial = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), goldMat);
+  finial.position.y = 0.042;
+  lidGroup.add(lidBody, lidRim, lidMedallion, finial);
+  lidGroup.position.set(-0.37, 0.14, -0.22);
+  lidGroup.rotation.set(0.36, 0.42, -0.82);
+  lidGroup.castShadow = true;
+  g.add(lidGroup);
+
+  // 2 bao lì xì đỏ viền vàng sắc nét
   [
-    [0.08, 0.012, 0.44, -0.25],
-    [0.18, 0.02, 0.38, 0.18],
+    [0.08, 0.012, 0.47, -0.25],
+    [0.19, 0.022, 0.40, 0.18],
   ].forEach(([ex, ey, ez, ry]) => {
-    const env = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.012, 0.24), new THREE.MeshStandardMaterial({ color: 0xc9221c }));
-    env.position.set(ex, ey, ez);
-    env.rotation.y = ry;
-    const seal = new THREE.Mesh(new THREE.CircleGeometry(0.028, 10), goldMat);
+    const envGroup = new THREE.Group();
+    const env = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.012, 0.25), new THREE.MeshStandardMaterial({ color: 0xb81e18, roughness: 0.45 }));
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.132, 0.014, 0.215), goldMat);
+    const inner = new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.0155, 0.20), new THREE.MeshStandardMaterial({ color: 0xa81c16, roughness: 0.45 }));
+    const seal = new THREE.Mesh(new THREE.CircleGeometry(0.032, 12), goldMat);
     seal.rotation.x = -Math.PI / 2;
-    seal.position.set(ex, ey + 0.008, ez);
-    g.add(env, seal);
+    seal.position.y = 0.009;
+    envGroup.add(env, frame, inner, seal);
+    envGroup.position.set(ex, ey, ez);
+    envGroup.rotation.y = ry;
+    g.add(envGroup);
   });
 
   tagInteractive(g, 'candyBox', 'Hộp mứt Tết & bao lì xì (nhấn để xem ý nghĩa)');
@@ -916,27 +1156,57 @@ export function buildRuralTetRoom() {
   root.add(blind);
 
   const bannerMat = new THREE.MeshStandardMaterial({
-    map: createBannerWideTexture('Chúc Mừng Năm Mới'),
+    map: createBannerWideTexture('Cung Chúc Tân Xuân'),
     roughness: 0.42,
   });
-  const topBanner = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.66, 0.03), bannerMat);
-  topBanner.position.set(blindX, floorY + 3.24, -3.42);
+  const topBanner = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.78, 0.04), bannerMat);
+  topBanner.position.set(blindX, floorY + 3.24, -3.41);
   root.add(topBanner);
 
+  // Tục treo câu đối Việt:
+  // Vế trên (chữ cuối thanh TRẮC: "đỏ") treo bên PHẢI người xem
+  // Vế dưới (chữ cuối thanh BẰNG: "xanh") treo bên TRÁI người xem
+  const VERSE_LEFT = ['Cây', 'nêu', 'tràng', 'pháo', 'bánh', 'chưng', 'xanh'];
+  const VERSE_RIGHT = ['Thịt', 'mỡ', 'dưa', 'hành', 'câu', 'đối', 'đỏ'];
+
   const scrollLMat = new THREE.MeshStandardMaterial({
-    map: createTetScrollTexture(['Vạn', 'Sự', 'Như', 'Ý'], true),
+    map: createTetScrollTexture(VERSE_LEFT),
     roughness: 0.45,
   });
   const scrollRMat = new THREE.MeshStandardMaterial({
-    map: createTetScrollTexture(['Hạnh', 'Phúc', 'Phát', 'Tài'], true),
+    map: createTetScrollTexture(VERSE_RIGHT),
     roughness: 0.45,
   });
-  const scrollL = new THREE.Mesh(new THREE.BoxGeometry(0.82, 2.48, 0.03), scrollLMat);
-  scrollL.position.set(blindX - 2.0, floorY + 1.92, -3.42);
-  const scrollR = new THREE.Mesh(new THREE.BoxGeometry(0.82, 2.48, 0.03), scrollRMat);
-  scrollR.position.set(blindX + 2.0, floorY + 1.92, -3.42);
-  tagInteractive(scrollL, 'decor', 'Câu đối Tết (nhấn để xem ý nghĩa)');
-  tagInteractive(scrollR, 'decor', 'Câu đối Tết (nhấn để xem ý nghĩa)');
+
+  const rodMat = new THREE.MeshStandardMaterial({ color: 0x4b2410, roughness: 0.55 });
+  const tasselGoldMat = new THREE.MeshStandardMaterial({ color: 0xe3b94c, metalness: 0.5, roughness: 0.35 });
+
+  const buildCoupletMount = (mat, xPos) => {
+    const grp = new THREE.Group();
+    grp.position.set(xPos, floorY + 1.82, -3.41);
+
+    const scrollMesh = new THREE.Mesh(new THREE.BoxGeometry(0.76, 2.52, 0.032), mat);
+    grp.add(scrollMesh);
+
+    // Thanh treo gỗ nâu sẫm trên đỉnh
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.9, 12), rodMat);
+    rod.rotation.z = Math.PI / 2;
+    rod.position.set(0, 1.28, 0.015);
+    grp.add(rod);
+
+    // Tua vàng 3 sợi thẳng dưới chân câu đối
+    [-0.032, 0, 0.032].forEach((tx) => {
+      const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, 0.24, 6), tasselGoldMat);
+      strand.position.set(tx, -1.38, 0.01);
+      grp.add(strand);
+    });
+
+    tagInteractive(grp, 'decor', 'Câu đối Tết (nhấn để xem ý nghĩa)');
+    return grp;
+  };
+
+  const scrollL = buildCoupletMount(scrollLMat, blindX - 2.04);
+  const scrollR = buildCoupletMount(scrollRMat, blindX + 2.04);
   root.add(scrollL, scrollR);
 
   // Cụm trang trí trung tâm phóng to hơn
@@ -1316,13 +1586,13 @@ export function buildRuralTetRoom() {
 
   function refreshFonts() {
     bannerMat.map?.dispose();
-    bannerMat.map = createBannerWideTexture('Chúc Mừng Năm Mới');
+    bannerMat.map = createBannerWideTexture('Cung Chúc Tân Xuân');
     bannerMat.needsUpdate = true;
     scrollLMat.map?.dispose();
-    scrollLMat.map = createTetScrollTexture(['Vạn', 'Sự', 'Như', 'Ý'], true);
+    scrollLMat.map = createTetScrollTexture(VERSE_LEFT);
     scrollLMat.needsUpdate = true;
     scrollRMat.map?.dispose();
-    scrollRMat.map = createTetScrollTexture(['Hạnh', 'Phúc', 'Phát', 'Tài'], true);
+    scrollRMat.map = createTetScrollTexture(VERSE_RIGHT);
     scrollRMat.needsUpdate = true;
     tetDiamondMat.map?.dispose();
     tetDiamondMat.map = createDiamondBannerTexture('Tết');

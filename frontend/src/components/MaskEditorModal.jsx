@@ -311,7 +311,7 @@ export default function MaskEditorModal({
             onClick={onCancel}
             aria-label="Đóng"
           >
-            ✕
+            ×
           </button>
         </div>
 
@@ -323,14 +323,14 @@ export default function MaskEditorModal({
                 className={`mask-mode-btn keep ${brushMode === 'keep' ? 'active' : ''}`}
                 onClick={() => setBrushMode('keep')}
               >
-                🟢 Giữ lại
+                Giữ lại
               </button>
               <button
                 type="button"
                 className={`mask-mode-btn erase ${brushMode === 'erase' ? 'active' : ''}`}
                 onClick={() => setBrushMode('erase')}
               >
-                🔴 Xóa nền
+                Xóa nền
               </button>
             </div>
 
@@ -381,7 +381,7 @@ export default function MaskEditorModal({
                 onClick={handleUndo}
                 disabled={!canUndo || loading}
               >
-                ↩ Hoàn tác
+                Hoàn tác
               </button>
               <button
                 type="button"
@@ -389,18 +389,18 @@ export default function MaskEditorModal({
                 onClick={handleReset}
                 disabled={loading}
               >
-                🔄 Khôi phục gốc
+                Khôi phục gốc
               </button>
             </div>
           </div>
 
-          {warning && <div className="mask-banner warning">⚠ {warning}</div>}
-          {error && <div className="mask-banner error">✕ {error}</div>}
+          {warning && <div className="mask-banner warning">{warning}</div>}
+          {error && <div className="mask-banner error">{error}</div>}
 
           <div className="mask-canvas-stage">
             {loading && (
               <div className="mask-loading">
-                <span>⏳ Đang phân tích vùng đối tượng &amp; phông nền...</span>
+                <span>Đang phân tích vùng đối tượng và phông nền...</span>
               </div>
             )}
             <div className="mask-canvas-wrap">
@@ -438,7 +438,7 @@ export default function MaskEditorModal({
 
         <div className="scroll-footer mask-editor-footer">
           <button type="button" className="btn-vintage secondary" onClick={onCancel}>
-            ✕ Hủy
+            Hủy
           </button>
           <button
             type="button"
@@ -446,7 +446,7 @@ export default function MaskEditorModal({
             onClick={handleApply}
             disabled={loading || Boolean(error)}
           >
-            ✓ Áp dụng tách nền
+            Áp dụng tách nền
           </button>
         </div>
       </div>

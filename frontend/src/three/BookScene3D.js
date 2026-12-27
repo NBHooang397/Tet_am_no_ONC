@@ -111,7 +111,11 @@ export class BookScene3D {
     this.bookCenterX = TABLE_X;
 
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
+      Promise.allSettled([
+        document.fonts.load('700 68px "Charmonman"'),
+        document.fonts.load('700 32px "Charm"'),
+        document.fonts.ready,
+      ]).then(() => {
         if (this.disposed) return;
         this.setCoverTheme(this.coverTheme);
         this.room.refreshFonts?.();

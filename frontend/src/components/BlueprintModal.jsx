@@ -170,7 +170,7 @@ export default function BlueprintModal({
               disabled={isExporting}
               onClick={onExportPng}
             >
-              ⬇ Tải PNG
+              Tải PNG
             </button>
             <button
               type="button"
@@ -179,10 +179,10 @@ export default function BlueprintModal({
               disabled={isExporting}
               onClick={onExportPdf}
             >
-              {isExporting ? '⏳ Đang xuất...' : '📄 Tải PDF 300 DPI'}
+              {isExporting ? 'Đang xuất...' : 'Tải PDF 300 DPI'}
             </button>
             <button type="button" className="modal-close-btn" onClick={onClose} title="Đóng">
-              ✕
+              ×
             </button>
           </div>
         </div>
@@ -302,7 +302,7 @@ export default function BlueprintModal({
               style={{ width: '100%', marginTop: 10 }}
               onClick={onGoThankYou}
             >
-              Lật sang trang cuối →
+              Lật sang trang cuối
             </button>
           </aside>
         </div>

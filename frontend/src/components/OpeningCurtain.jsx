@@ -10,10 +10,10 @@ const CHAPTERS = [
 ];
 
 const CAMERA_VIEWS = [
-  { id: 'book', label: '📖 Sách 3D' },
-  { id: 'yard', label: '🏡 Toàn cảnh sân Tết' },
-  { id: 'kitchen', label: '🔥 Bếp nấu bánh chưng' },
-  { id: 'wall', label: '🏮 Tường mành tre & câu đối' },
+  { id: 'book', label: 'Sách 3D' },
+  { id: 'yard', label: 'Toàn cảnh sân Tết' },
+  { id: 'kitchen', label: 'Bếp nấu bánh chưng' },
+  { id: 'wall', label: 'Tường mành tre và câu đối' },
 ];
 
 function easeInOutCubic(t) {
@@ -662,28 +662,28 @@ export default function OpeningCurtain({
                   setIslandExpanded(false);
                 }}
               >
-                📜 Tải ảnh
+                Tải ảnh
               </button>
               <button
                 type="button"
                 className={`settings-chip ${soundEnabled ? 'active' : ''}`}
                 onClick={() => onToggleSound?.()}
               >
-                {soundEnabled ? '🔊 Tắt nhạc' : '🔇 Bật nhạc'}
+                {soundEnabled ? 'Tắt nhạc' : 'Bật nhạc'}
               </button>
               <button
                 type="button"
                 className="settings-chip"
                 onClick={() => onCycleCover?.()}
               >
-                🎨 Bìa ({coverTheme})
+                Bìa ({coverTheme})
               </button>
               <button
                 type="button"
                 className="settings-chip"
                 onClick={handleClose}
               >
-                🎭 Kéo rèm
+                Kéo rèm
               </button>
             </div>
           </div>

@@ -269,7 +269,7 @@ export function TrayPageRight({
                 style={{ padding: '2px 9px', fontSize: 10.5 }}
                 onClick={() => onToggleDone(highlightedBead.code)}
               >
-                {completedCodes.has(highlightedBead.code) ? '✓ Đã xếp xong' : 'Đánh dấu đã xếp'}
+                {completedCodes.has(highlightedBead.code) ? 'Đã xếp xong' : 'Đánh dấu đã xếp'}
               </button>
             )}
           </div>
