@@ -9,6 +9,7 @@ export function InventoryPageLeft({
   onToggleHighlight,
   completedCodes,
   onToggleDone,
+  onOpenAddColor,
   onFlipPrev,
 }) {
   const { width, height, grid, palette, estMinutes } = pattern;
@@ -35,10 +36,23 @@ export function InventoryPageLeft({
     <div className={`page-face page-back ${isActive ? 'active-face' : ''}`}>
       <div className="page-frame" />
       <div className="page-inner">
-        <div className="section-kicker">Kiểm Kê Vật Liệu · {dimCm}</div>
-        <h2 className="page-heading" style={{ fontSize: 20 }}>
-          Thống Kê Hạt Nhựa
-        </h2>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+          <div>
+            <div className="section-kicker" style={{ marginBottom: 1 }}>Kiểm Kê Vật Liệu · {dimCm}</div>
+            <h2 className="page-heading" style={{ fontSize: 20, marginBottom: 0 }}>
+              Thống Kê Hạt Nhựa
+            </h2>
+          </div>
+          {onOpenAddColor && (
+            <button
+              type="button"
+              className="btn-vintage secondary add-color-header-btn"
+              onClick={onOpenAddColor}
+            >
+              + Thêm hạt
+            </button>
+          )}
+        </div>
 
         <div className="stats-summary">
           <div className="stat-box">

@@ -8,6 +8,7 @@ export default function BeadCanvasPage({
   highContrast,
   selectedBrushIdx,
   onSelectBrush,
+  onOpenAddColor,
   onPaintCell,
   onUndo,
   canUndo,
@@ -292,6 +293,16 @@ export default function BeadCanvasPage({
               onClick={() => onSelectBrush(idx)}
             />
           ))}
+          {onOpenAddColor && (
+            <button
+              type="button"
+              className="swatch-dot add-bead-btn"
+              title="Thêm màu hạt mới để chỉnh sửa"
+              onClick={onOpenAddColor}
+            >
+              +
+            </button>
+          )}
         </div>
       </div>
       <span className="page-num right">Trang 4</span>

@@ -7,6 +7,7 @@ import BlueprintModal from './components/BlueprintModal.jsx';
 import StoryOverlay from './components/StoryOverlay.jsx';
 import OpeningCurtain from './components/OpeningCurtain.jsx';
 import MaskEditorModal from './components/MaskEditorModal.jsx';
+import ScrollBeadPreview from './components/ScrollBeadPreview.jsx';
 import { TET_STORIES } from './data/tetStories.js';
 import {
   DEFAULT_PALETTE_24,
@@ -70,6 +71,8 @@ export default function App() {
   const [uploadedFile, setUploadedFile] = useState(null);
   const [customMaskBlob, setCustomMaskBlob] = useState(null);
   const [maskEditorOpen, setMaskEditorOpen] = useState(false);
+  const [colorPickerOpen, setColorPickerOpen] = useState(false);
+  const [customHex, setCustomHex] = useState('#E83E35');
   const [isProcessing, setIsProcessing] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -387,6 +390,42 @@ export default function App() {
     });
   };
 
+  const handleAddBeadColor = (bead) => {
+    const targetHex = bead.hex.toUpperCase();
+    const existingIdx = pattern.palette.findIndex(
+      (p) => p.code === bead.code || p.hex.toUpperCase() === targetHex
+    );
+    if (existingIdx >= 0) {
+      setSelectedBrushIdx(existingIdx);
+      setColorPickerOpen(false);
+      showToast(`Đã chọn màu ${pattern.palette[existingIdx].code} – ${pattern.palette[existingIdx].name}`);
+      return;
+    }
+    const newIdx = pattern.palette.length;
+    setPattern((prev) => ({
+      ...prev,
+      palette: [...prev.palette, { ...bead, hex: targetHex }],
+    }));
+    setSelectedBrushIdx(newIdx);
+    setColorPickerOpen(false);
+    showToast(`Đã thêm màu ${bead.code} – ${bead.name} vào bảng cọ!`);
+  };
+
+  const handleAddCustomHex = () => {
+    const hex = customHex.toUpperCase();
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    const customNum = pattern.palette.filter((p) => String(p.code).startsWith('C')).length + 1;
+    handleAddBeadColor({
+      code: `C${customNum}`,
+      id: `custom_${customNum}`,
+      name: `Màu tự chọn ${hex}`,
+      hex,
+      rgb: [r, g, b],
+    });
+  };
+
   const handleToggleDone = (code) => {
     setCompletedCodes((prev) => {
       const next = new Set(prev);
@@ -491,22 +530,32 @@ export default function App() {
                 </button>
               </div>
               <div className="scroll-inner-body">
-                <StudioControls
-                  isActive
-                  activePreset={activePreset}
-                  hasUploadedFile={Boolean(uploadedFile)}
-                  uploadedFileName={uploadedFile?.name || ''}
-                  hasCustomMask={Boolean(customMaskBlob)}
-                  cutoutPreview={uploadedFile ? pattern.cutoutPreview : null}
-                  params={params}
-                  onChangeParams={(patch) => setParams((prev) => ({ ...prev, ...patch }))}
-                  onToggleRemoveBg={handleToggleRemoveBg}
-                  onOpenMaskEditor={() => setMaskEditorOpen(true)}
-                  onSelectPreset={handleSelectPreset}
-                  onUploadFile={handleUploadFile}
-                  onFlipPrev={() => setActiveModal(null)}
-                  isProcessing={isProcessing}
-                />
+                <div className="scroll-split-layout">
+                  <ScrollBeadPreview
+                    pattern={pattern}
+                    roundBeads={params.roundBeads}
+                    onChangeFormat={(isRound) => setParams((prev) => ({ ...prev, roundBeads: isRound }))}
+                    isProcessing={isProcessing}
+                  />
+                  <div className="scroll-controls-col">
+                    <StudioControls
+                      isActive
+                      activePreset={activePreset}
+                      hasUploadedFile={Boolean(uploadedFile)}
+                      uploadedFileName={uploadedFile?.name || ''}
+                      hasCustomMask={Boolean(customMaskBlob)}
+                      cutoutPreview={uploadedFile ? pattern.cutoutPreview : null}
+                      params={params}
+                      onChangeParams={(patch) => setParams((prev) => ({ ...prev, ...patch }))}
+                      onToggleRemoveBg={handleToggleRemoveBg}
+                      onOpenMaskEditor={() => setMaskEditorOpen(true)}
+                      onSelectPreset={handleSelectPreset}
+                      onUploadFile={handleUploadFile}
+                      onFlipPrev={() => setActiveModal(null)}
+                      isProcessing={isProcessing}
+                    />
+                  </div>
+                </div>
               </div>
               <div className="scroll-footer">
                 <button
@@ -583,6 +632,7 @@ export default function App() {
                   highContrast={highContrast}
                   selectedBrushIdx={selectedBrushIdx}
                   onSelectBrush={setSelectedBrushIdx}
+                  onOpenAddColor={() => setColorPickerOpen(true)}
                   onPaintCell={handlePaintCell}
                   onUndo={handleUndo}
                   canUndo={undoStack.length > 0}
@@ -602,6 +652,7 @@ export default function App() {
                   onToggleHighlight={(i) => setHighlightIdx((cur) => (cur === i ? null : i))}
                   completedCodes={completedCodes}
                   onToggleDone={handleToggleDone}
+                  onOpenAddColor={() => setColorPickerOpen(true)}
                   onFlipPrev={() => setActiveModal('aiScroll')}
                 />
               </div>
@@ -636,6 +687,70 @@ export default function App() {
           onApply={handleApplyCustomMask}
           onCancel={() => setMaskEditorOpen(false)}
         />
+      )}
+
+      {/* 5) MODAL CHỌN MÀU HẠT MỚI ĐỂ THÊM VÀO KHUNG CHẤM SỬA 2D */}
+      {colorPickerOpen && (
+        <div className="modal-backdrop color-picker-backdrop" onClick={() => setColorPickerOpen(false)}>
+          <div className="modal-card color-picker-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <div className="section-kicker" style={{ color: '#f4d98d', marginBottom: 1 }}>
+                  Bảng 24 Màu Chuẩn &amp; Màu Tự Chọn
+                </div>
+                <h3 className="modal-title">Thêm Màu Hạt Mới</h3>
+              </div>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setColorPickerOpen(false)}
+                aria-label="Đóng"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="color-picker-body">
+              <div className="color-picker-grid">
+                {basePalette24.map((b) => {
+                  const exists = pattern.palette.some(
+                    (p) => p.code === b.code || p.hex.toUpperCase() === b.hex.toUpperCase()
+                  );
+                  return (
+                    <button
+                      key={b.code}
+                      type="button"
+                      className={`cp-bead-item ${exists ? 'exists' : ''}`}
+                      onClick={() => handleAddBeadColor(b)}
+                    >
+                      <span className="cp-bead-dot" style={{ backgroundColor: b.hex }} />
+                      <span className="cp-bead-meta">
+                        <strong>{b.code}</strong>
+                        <small>{b.name}</small>
+                      </span>
+                      {exists && <span className="cp-check">✓</span>}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="cp-custom-row">
+                <label className="cp-custom-label">
+                  <span>Hoặc chọn màu bất kỳ:</span>
+                  <input
+                    type="color"
+                    value={customHex}
+                    onChange={(e) => setCustomHex(e.target.value)}
+                    className="cp-color-input"
+                  />
+                  <span className="cp-hex-tag">{customHex.toUpperCase()}</span>
+                </label>
+                <button type="button" className="btn-vintage gold" onClick={handleAddCustomHex}>
+                  + Thêm màu này
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       <OpeningCurtain

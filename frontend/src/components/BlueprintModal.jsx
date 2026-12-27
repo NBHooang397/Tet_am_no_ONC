@@ -14,6 +14,8 @@ export default function BlueprintModal({
   onGoThankYou,
 }) {
   const canvasRef = useRef(null);
+  const viewportRef = useRef(null);
+  const [fitZoom, setFitZoom] = useState(1.0);
   const [zoom, setZoom] = useState(1.0);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const dragRef = useRef({ active: false, sx: 0, sy: 0, ox: 0, oy: 0 });
@@ -110,6 +112,23 @@ export default function BlueprintModal({
     }
   }, [width, height, grid, palette, highlightIdx]);
 
+  // Tự động vừa khung khi mở modal hoặc đổi kích thước lưới (không reset zoom khi bấm soi màu)
+  useEffect(() => {
+    const vp = viewportRef.current;
+    if (!vp || !width || !height) return;
+    const cell = 28;
+    const pad = 34;
+    const totalW = width * cell + pad * 2;
+    const totalH = height * cell + pad * 2;
+    const availW = Math.max(120, vp.clientWidth - 28);
+    const availH = Math.max(120, vp.clientHeight - 76);
+    const computed = Math.min(1.65, availW / totalW, availH / totalH);
+    const safe = Math.max(0.35, Number(computed.toFixed(2)));
+    setFitZoom(safe);
+    setZoom(safe);
+    setPan({ x: 0, y: -12 });
+  }, [width, height]);
+
   const handleWheel = (e) => {
     e.preventDefault();
     const delta = e.deltaY < 0 ? 0.18 : -0.18;
@@ -134,7 +153,7 @@ export default function BlueprintModal({
   const estLabel = estMinutes ? `${estMinutes[0]}–${estMinutes[1]} phút` : '—';
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop blueprint-backdrop" onClick={onClose}>
       <div className="modal-card blueprint-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
@@ -169,8 +188,9 @@ export default function BlueprintModal({
         </div>
 
         <div className="blueprint-grid-layout">
-          {/* Vùng bản vẽ zoom/pan */}
+          {/* Vùng bản vẽ zoom/pan full màn hình */}
           <div
+            ref={viewportRef}
             className="blueprint-viewport"
             onWheel={handleWheel}
             onMouseDown={handlePointerDown}
@@ -186,11 +206,11 @@ export default function BlueprintModal({
             </div>
 
             <div className="zoom-bar">
-              <button type="button" className="zoom-btn" onClick={() => setZoom((z) => Math.max(0.45, z - 0.25))}>
+              <button type="button" className="zoom-btn" onClick={() => setZoom((z) => Math.max(0.35, Number((z - 0.2).toFixed(2))))}>
                 −
               </button>
               <span className="zoom-val">{Math.round(zoom * 100)}%</span>
-              <button type="button" className="zoom-btn" onClick={() => setZoom((z) => Math.min(4.0, z + 0.25))}>
+              <button type="button" className="zoom-btn" onClick={() => setZoom((z) => Math.min(4.0, Number((z + 0.2).toFixed(2))))}>
                 +
               </button>
               <button
@@ -198,11 +218,11 @@ export default function BlueprintModal({
                 className="zoom-btn"
                 style={{ width: 'auto', padding: '0 9px' }}
                 onClick={() => {
-                  setZoom(1.0);
-                  setPan({ x: 0, y: 0 });
+                  setZoom(fitZoom);
+                  setPan({ x: 0, y: -12 });
                 }}
               >
-                Đặt lại
+                Vừa khung
               </button>
             </div>
           </div>
@@ -238,7 +258,7 @@ export default function BlueprintModal({
               )}
             </div>
 
-            <div className="inventory-list" style={{ maxHeight: 340 }}>
+            <div className="inventory-list blueprint-inv-list">
               {usedIndices.map((cIdx) => {
                 const b = palette[cIdx];
                 if (!b) return null;
